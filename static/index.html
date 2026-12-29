@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PolicyGuard MCP — Powered by TensorPass AI Connect</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #121216;
+      --border: #23232b;
+      --ink: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+
+      /* TensorPass AI Connect design tokens */
+      --aic-surface: #121216;
+      --aic-ink: #f4f4f6;
+      --aic-border: #262630;
+      --aic-accent: #3b82f6;
+      --aic-accent-ink: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      padding: 2rem 1.25rem;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-family: ui-monospace, monospace;
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #1e3a8a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+    h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    p.subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.35rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .card h3 { font-size: 0.85rem; color: #93c5fd; font-family: ui-monospace, monospace; }
+    .card p { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .chat-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    /* Custom tool result cards injected by renderToolResults */
+    .policy-cards {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .policy-card {
+      background: #18181f;
+      border: 1px solid #2e2e3a;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.84rem;
+    }
+    .policy-card strong { color: #e5e7eb; display: block; }
+    .policy-card span { color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">BYOAI · MCP Streamable HTTP · Idempotent Guardrails</span>
+      <h1>PolicyGuard MCP Auditor</h1>
+      <p class="subtitle">
+        Zero server-side LLM keys. Visitors query internal compliance policies and log deduplicated audit flags using their own AI account via TensorPass AI Connect.
+      </p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h3>readOnlyHint: true</h3>
+        <p><code>search_policies</code> runs automatically without interrupting the visitor.</p>
+      </div>
+      <div class="card">
+        <h3>effect: 'ask' + Idempotency</h3>
+        <p><code>flag_compliance_issue</code> prompts user approval and deduplicates retries via <code>app.tensorpass/idempotencyKey</code>.</p>
+      </div>
+      <div class="card">
+        <h3>effect: 'deny'</h3>
+        <p><code>delete_*</code> rules are blocked at both client policy and server layers.</p>
+      </div>
+    </section>
+
+    <div class="chat-shell">
+      <aiconnect-chat
+        id="policy-chat"
+        variant="inline"
+        mcp="/api/mcp"
+        title="PolicyGuard Assistant"
+        intro="Ask about security, idempotency, or privacy policies—or log a compliance finding."
+        placeholder="Ask about POL-001 or flag a compliance issue..."
+        suggestions='["What is our policy on idempotency?", "Summarize all security and privacy rules", "Flag a MEDIUM compliance issue under POL-001 for unescaped user prompts"]'
+        tool-labels='{"search_policies": "Searching governance policies", "flag_compliance_issue": "Logging audit flag"}'
+        system="You are PolicyGuard, an AI governance auditor. Always search_policies before answering policy questions. If asked to log a violation, use flag_compliance_issue with a valid policy_id (POL-001 to POL-004) and severity."
+      ></aiconnect-chat>
+    </div>
+  </div>
+
+  <script>
+    const chatEl = document.getElementById('policy-chat');
+
+    // Configure deterministic client-side approval rules
+    chatEl.approval = {
+      mode: 'auto',
+      rules: [
+        { tool: 'flag_compliance_issue', effect: 'ask' },
+        { tool: 'delete_*', effect: 'deny' }
+      ]
+    };
+
+    // Render structured cards for policy search results
+    chatEl.renderToolResults = (turn) => {
+      const searchCall = turn.tools.find(({ call }) => call.name === 'search_policies');
+      if (!searchCall?.result) return null;
+
+      let docs;
+      try {
+        docs = JSON.parse(searchCall.result);
+      } catch {
+        return null;
+      }
+      if (!Array.isArray(docs) || docs.length === 0) return null;
+
+      const list = document.createElement('ul');
+      list.className = 'policy-cards';
+      for (const doc of docs) {
+        const li = document.createElement('li');
+        li.className = 'policy-card';
+
+        const title = document.createElement('strong');
+        title.textContent = `${doc.id} · ${doc.title} (${doc.category})`;
+
+        const summary = document.createElement('span');
+        summary.textContent = doc.summary;
+
+        li.append(title, summary);
+        list.append(li);
+      }
+      return list;
+    };
+  </script>
+
+  <!-- Optional: add data-site-key="tpk_..." if you generate one at plan.tensorpass.app/sites -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+    defer
+  ></script>
+</body>
+</html>
