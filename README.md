@@ -2,19 +2,21 @@
 
 **Zero-Custody AI Governance & Compliance Auditor powered by TensorPass AI Connect**
 
-\<div align="center">
-
-
-\
-
-
-\</div>
+[![MCP Guardrail CI](https://github.com/Noshaba-Fatima/aiconnect-policy-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Noshaba-Fatima/aiconnect-policy-guard/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![MCP Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-0f172a?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
 
 ---
 
 ## Tech Stack
 
-\<p align="left">   \<img src="[https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" alt="Python" />   \<img src="[https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" alt="FastAPI" />   \<img src="[https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge\&logo=pydantic\&logoColor=white)" alt="Pydantic" />   \<img src="[https://img.shields.io/badge/TensorPass-AI_Connect-3B82F6?style=for-the-badge&logo=probot&logoColor=white](https://img.shields.io/badge/TensorPass-AI_Connect-3B82F6?style=for-the-badge\&logo=probot\&logoColor=white)" alt="TensorPass AI Connect" />   \<img src="[https://img.shields.io/badge/Web_Components-HTML5\_%2F_JS-E34F26?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/Web_Components-HTML5_%2F_JS-E34F26?style=for-the-badge\&logo=html5\&logoColor=white)" alt="HTML5 / JavaScript" />   \<img src="[https://img.shields.io/badge/Pytest-Automated_Tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white](https://img.shields.io/badge/Pytest-Automated_Tests-0A9EDC?style=for-the-badge\&logo=pytest\&logoColor=white)" alt="Pytest" />   \<img src="[https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=for-the-badge\&logo=githubactions\&logoColor=white)" alt="GitHub Actions" /> \</p>
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)
+![TensorPass](https://img.shields.io/badge/TensorPass-AI_Connect-3B82F6?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-Web_Components-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Pytest](https://img.shields.io/badge/Pytest-Automated_Tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 ---
 
@@ -32,8 +34,8 @@ The system implements layered security policies combining client-side approval c
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                     VISITOR BROWSER                                     │
-│                     (static/index.html)                                 │
+│                         VISITOR BROWSER                                 │
+│                         (static/index.html)                             │
 │                                                                         │
 │  ┌──────────────────────┐       ┌────────────────────────────────────┐  │
 │  │ AI Wallet / Account  │◄─────►│ <aiconnect-chat> Web Component     │  │
@@ -48,9 +50,9 @@ The system implements layered security policies combining client-side approval c
                                                      │ + Idempotency Key
                                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                     FASTAPI MCP SERVER                                  │
-│                     (app/main.py)                                       │
-│                     POST /api/mcp                                       │
+│                         FASTAPI MCP SERVER                              │
+│                         (app/main.py)                                   │
+│                         POST /api/mcp                                   │
 │                                                                         │
 │  • CORS preflight headers                                               │
 │  • Per-IP sliding-window rate limiter                                   │
@@ -73,20 +75,20 @@ The system implements layered security policies combining client-side approval c
 
 ## Key Features & Guardrails
 
-| Layer                        | Capability                      | Implementation Details                                                                                                                                                                         |
-| ---------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Zero-Custody Inference**   | Bring Your Own AI (BYOAI)       | Runs inference through the visitor's own AI plan using `@tensorpass/aiconnect-elements`. The backend does not store provider API keys.                                                         |
-| **Read-Only Tool Execution** | `search_policies`               | Annotated with `readOnlyHint: true`, allowing automatic execution. Returns consistent JSON arrays, including `[]` for empty matches, and renders custom DOM cards through `renderToolResults`. |
-| **Human-in-the-Loop Gate**   | `flag_compliance_issue`         | Implements client-side `effect: 'ask'` confirmation before execution and records timezone-aware ISO-8601 UTC timestamps.                                                                       |
-| **Replay Deduplication**     | `app.tensorpass/idempotencyKey` | Extracts TensorPass's 16-byte `_meta` idempotency key to prevent duplicate audit flags when browser requests are retried.                                                                      |
-| **Defense-in-Depth Denial**  | `delete_audit_history`          | Blocked client-side through `effect: 'deny'` and independently rejected server-side using `isError: true`, protecting audit log integrity.                                                     |
-| **Abuse Protection**         | Per-IP Rate Limiter             | Implements a sliding-window rate limiter on `/api/mcp`, returning HTTP `429` with JSON-RPC error `-32029` when request thresholds are exceeded.                                                |
+| Layer | Capability | Implementation Details |
+|---|---|---|
+| **Zero-Custody Inference** | Bring Your Own AI (BYOAI) | Runs inference through the visitor's own AI plan using `@tensorpass/aiconnect-elements`. The backend does not store provider API keys. |
+| **Read-Only Tool Execution** | `search_policies` | Annotated with `readOnlyHint: true`, allowing automatic execution. Returns consistent JSON arrays, including `[]` for empty matches, and renders custom DOM cards through `renderToolResults`. |
+| **Human-in-the-Loop Gate** | `flag_compliance_issue` | Implements client-side `effect: 'ask'` confirmation before execution and records timezone-aware ISO-8601 UTC timestamps. |
+| **Replay Deduplication** | `app.tensorpass/idempotencyKey` | Extracts TensorPass's 16-byte `_meta` idempotency key to prevent duplicate audit flags when browser requests are retried. |
+| **Defense-in-Depth Denial** | `delete_audit_history` | Blocked client-side through `effect: 'deny'` and independently rejected server-side using `isError: true`, protecting audit log integrity. |
+| **Abuse Protection** | Per-IP Rate Limiter | Implements a sliding-window rate limiter on `/api/mcp`, returning HTTP `429` with JSON-RPC error `-32029` when request thresholds are exceeded. |
 
 ---
 
 ## MCP Tools
 
-PolicyGuard MCP exposes the following governance-oriented tools:
+PolicyGuard MCP exposes three governance-oriented tools.
 
 ### 1. `search_policies`
 
@@ -125,27 +127,23 @@ aiconnect-policy-guard/
 │
 ├── app/
 │   ├── __init__.py
-│   └── main.py
-│       # FastAPI Streamable HTTP MCP server and security guardrails
+│   └── main.py              # FastAPI Streamable HTTP MCP server
+│                            # and security guardrails
 │
 ├── static/
-│   └── index.html
-│       # Dark-mode interface with AI Connect Web Component
-│       # and client-side approval policies
+│   └── index.html           # Dark-mode UI with AI Connect Web Component
+│                            # and client-side approval policies
 │
 ├── tests/
 │   ├── __init__.py
-│   └── test_mcp.py
-│       # Automated tests for CORS, JSON-RPC,
-│       # idempotency, and rate limiting
+│   └── test_mcp.py          # Automated tests for CORS, JSON-RPC,
+│                            # idempotency, and rate limiting
 │
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
-│           # GitHub Actions CI pipeline
+│       └── ci.yml           # GitHub Actions CI pipeline
 │
 ├── requirements.txt
-│
 └── README.md
 ```
 
@@ -174,7 +172,6 @@ cd aiconnect-policy-guard
 
 ```bash
 python -m venv venv
-
 venv\Scripts\activate
 ```
 
@@ -182,7 +179,6 @@ venv\Scripts\activate
 
 ```bash
 python3 -m venv venv
-
 source venv/bin/activate
 ```
 
@@ -222,7 +218,7 @@ FastAPI automatically provides interactive API documentation.
 http://127.0.0.1:8000/docs
 ```
 
-Use the Swagger UI to inspect available endpoints and test the MCP endpoint and audit flag retrieval endpoint.
+Use Swagger UI to inspect available endpoints and test `POST /api/mcp` and `GET /api/flags` directly.
 
 ### 7. Run Automated Tests
 
@@ -243,13 +239,13 @@ The test suite covers:
 
 PolicyGuard MCP follows a defense-in-depth approach by distributing security enforcement across the client and server.
 
-| Security Mechanism   | Client-Side Enforcement    | Server-Side Enforcement              |
-| -------------------- | -------------------------- | ------------------------------------ |
-| Read-only operations | Automatic execution policy | Tool implementation and validation   |
-| Compliance flagging  | Explicit approval prompt   | Request validation and audit logging |
-| Audit deletion       | Immediate denial           | Explicit server-side rejection       |
-| Duplicate requests   | Idempotency metadata       | Idempotency key deduplication        |
-| Request abuse        | —                          | Per-IP sliding-window rate limiting  |
+| Security Mechanism | Client-Side Enforcement | Server-Side Enforcement |
+|---|---|---|
+| Read-only operations | Automatic execution policy | Tool implementation and validation |
+| Compliance flagging | Explicit approval prompt | Request validation and audit logging |
+| Audit deletion | Immediate denial | Explicit server-side rejection |
+| Duplicate requests | Idempotency metadata | Idempotency key deduplication |
+| Request abuse | — | Per-IP sliding-window rate limiting |
 
 **Important:** Client-side approval policies improve the user experience but are not treated as a security boundary. The backend independently enforces sensitive-operation restrictions.
 
@@ -331,4 +327,5 @@ See the [LICENSE](LICENSE) file for details.
 ---
 
 **PolicyGuard MCP**
+
 *Building safer, more accountable AI-powered workflows through Model Context Protocol and layered governance.*
